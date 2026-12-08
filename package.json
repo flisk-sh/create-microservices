@@ -16,7 +16,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@flisk-sh/flisk": "1.4.59"
+    "@flisk-sh/flisk": "1.4.79"
   },
   "engines": {
     "node": ">=22.12.0"

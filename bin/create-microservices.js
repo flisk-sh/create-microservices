@@ -16,7 +16,7 @@ const CLI_PACKAGES = ['@flisk-sh/flisk', 'flisk'];
 const CLI_EXECUTABLES = ['flisk', 'flisk'];
 
 function usage() {
-  console.log(`Create a Flisk microservice project\n\nUsage:\n  npm init create-microservices [directory] [options]\n\nOptions:\n  --service <name[:type]>  Add a service (repeatable; types: ${[...SERVICE_TYPES].join(', ')})\n  --stack <name>           Flisk stack name (default: main)\n  --yes                    Use api:backend and web:frontend when no services are specified\n  -h, --help               Show this help\n\nExample:\n  npm init create-microservices storefront -- --service catalog:backend --service web:frontend`);
+  console.log(`Create a Flisk microservice project\n\nUsage:\n  npm init microservices [directory] [options]\n\nOptions:\n  --service <name[:type]>  Add a service (repeatable; types: ${[...SERVICE_TYPES].join(', ')})\n  --stack <name>           Flisk stack name (default: main)\n  --yes                    Use api:backend and web:frontend when no services are specified\n  -h, --help               Show this help\n\nExample:\n  npm init microservices storefront -- --service catalog:backend --service web:frontend`);
 }
 
 function parseArgs(args) {

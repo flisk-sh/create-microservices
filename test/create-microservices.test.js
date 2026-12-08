@@ -7,6 +7,7 @@ import { after, test } from 'node:test';
 
 const repoRoot = resolve(import.meta.dirname, '..');
 const cli = join(repoRoot, 'bin', 'create-microservices.js');
+const flisk = join(repoRoot, 'node_modules', '@flisk-sh', 'flisk', 'cli', 'bin', 'flisk.js');
 const temporaryDirectories = [];
 
 function createTempDirectory() {
@@ -55,6 +56,24 @@ test('creates the default API and web services through the Flisk CLI', () => {
   }
 
   assert.match(readFileSync(join(target, '.flisk', '.flisk-out', 'Tiltfile'), 'utf8'), /load\(/);
+
+  const status = spawnSync(process.execPath, [flisk, 'status', '--json'], {
+    cwd: target,
+    encoding: 'utf8',
+  });
+  assert.equal(status.status, 0, status.stderr || status.stdout);
+  assert.deepEqual(JSON.parse(status.stdout).errors, []);
+});
+
+test('the README and help use the npm initializer name and document the bundled Flisk release', () => {
+  const manifest = readJson(join(repoRoot, 'package.json'));
+  const readme = readFileSync(join(repoRoot, 'README.md'), 'utf8');
+  assert.ok(readme.includes(`npm install --global @flisk-sh/flisk@${manifest.dependencies['@flisk-sh/flisk']}`));
+  assert.match(readme, /npm init microservices storefront/);
+  const help = runCli(['--help']);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /npm init microservices \[directory\]/);
+  assert.doesNotMatch(help.stdout, /npm init create-microservices/);
 });
 
 const relativeOverrides = [['script', './node_modules/@flisk-sh/flisk/cli/bin/flisk.js']];
