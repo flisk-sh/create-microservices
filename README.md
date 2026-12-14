@@ -1,6 +1,6 @@
 # create-microservices
 
-Interactive project scaffolder for local-first microservice stacks. It uses the [Flisk CLI](https://github.com/flisk-sh/flisk) to generate the project configuration and service files.
+Interactive project scaffolder for local-first microservice stacks. It uses the [Flisk CLI](https://github.com/flisk-sh/flisk-cli) to generate the project configuration and service files.
 
 This is a project creator, not a replacement for the Flisk runtime. It creates a project and the selected service skeletons; it does not start Docker containers automatically.
 
@@ -11,7 +11,7 @@ This is a project creator, not a replacement for the Flisk runtime. It creates a
 - Tilt
 - Bun 1.2+
 
-Flisk checks machine readiness while initializing a project. See the [Flisk CLI setup guide](https://github.com/flisk-sh/flisk#requirements-and-support) for platform details.
+Flisk checks machine readiness while initializing a project. See the [Flisk CLI setup guide](https://github.com/flisk-sh/flisk-cli#requirements-and-support) for platform details.
 
 ## Create a project
 
