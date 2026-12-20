@@ -35,7 +35,7 @@ jobs:
         with:
           bun-version: 1.2.0
       - name: Install Tilt
-        run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
+        run: curl --proto =https -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
       - run: npm ci
       - run: npm test
 
