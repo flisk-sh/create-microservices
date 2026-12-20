@@ -53,7 +53,7 @@ jobs:
 
       - name: Install dependencies and validate CLI
         run: |
-          npm ci
+          npm ci --ignore-scripts
           node bin/create-microservices.js --help
 
       - name: Check release version and package contents
