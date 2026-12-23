@@ -17,15 +17,25 @@ on:
 # (or later) has to be published once with an npm token before the trusted publisher can take over.
 permissions:
   contents: read
-  packages: write
-  id-token: write # npm trusted publishing
 
 concurrency:
   group: package-release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
+  release-gate:
+    name: release-gate
+    uses: flisk-sh/.github/.github/workflows/release-gate.yml@main
+    permissions:
+      contents: read
+      checks: read
+
   publish:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # npm trusted publishing
+    needs: release-gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -39,11 +49,11 @@ jobs:
 
       # Trusted publishing needs an npm CLI that speaks OIDC; the bundled npm is too old.
       - name: Update npm for trusted publishing
-        run: npm install --global npm@12.2.0
+        run: npm install --ignore-scripts --global npm@12.2.0
 
       - name: Install dependencies and validate CLI
         run: |
-          npm ci
+          npm ci --ignore-scripts
           node bin/create-microservices.js --help
 
       - name: Check release version and package contents

@@ -35,8 +35,11 @@ jobs:
         with:
           bun-version: 1.2.0
       - name: Install Tilt
-        run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
-      - run: npm ci
+        run: |
+          curl --proto =https -fsSL -o "$RUNNER_TEMP/gel-install.sh" https://raw.githubusercontent.com/tilt-dev/tilt/092543a936d99799363f3cf974f75815eef2307c/scripts/install.sh
+          echo "ec9cc1204685b401984ef18c5b6b8151a2ba7a778d45aebcfacf6a61d5accc1b  $RUNNER_TEMP/gel-install.sh" | shasum -a 256 -c -
+          bash "$RUNNER_TEMP/gel-install.sh"
+      - run: npm ci --ignore-scripts
       - run: npm test
 
       - name: Validate the packed archive

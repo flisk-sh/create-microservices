@@ -11,7 +11,7 @@ This is a project creator, not a replacement for the Flisk runtime. It creates a
 - Tilt
 - Bun 1.2+
 
-Flisk checks machine readiness while initializing a project. See the [Flisk CLI setup guide](https://github.com/flisk-sh/flisk-cli/blob/main/docs/quickstart.md) for platform details.
+Flisk checks machine readiness while initializing a project. See the [Flisk CLI setup guide](https://github.com/flisk-sh/flisk-cli#requirements-and-support) for platform details.
 
 ## Create a project
 
