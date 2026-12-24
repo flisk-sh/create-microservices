@@ -29,7 +29,7 @@ flisk up main
 The scaffolder ships the Flisk CLI as a dependency, so the CLI is always available while scaffolding. Install it globally as well if you want `flisk` on your PATH:
 
 ```bash
-npm install --global @flisk-sh/flisk@1.4.79
+npm install --global @flisk-sh/flisk@1.4.86
 ```
 
 ## Non-interactive usage
