@@ -1,6 +1,6 @@
 {
   "name": "create-microservices",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "description": "Scaffold a local-first microservice project with the Flisk CLI.",
   "type": "module",
   "bin": {
@@ -16,7 +16,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@flisk-sh/flisk": "1.4.86"
+    "@flisk-sh/flisk": "1.4.95"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -31,7 +31,6 @@
     "url": "https://github.com/flisk-sh/create-microservices/issues"
   },
   "keywords": [
-    "flisk",
     "flisk",
     "microservices",
     "scaffolding",
