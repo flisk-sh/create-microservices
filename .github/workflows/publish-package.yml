@@ -3,23 +3,27 @@ name: Publish package registries
 on:
   release:
     types: [published]
+  # Publishes a tag that exists already, after a failed run. The steps come from main, the package from the tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to publish, such as v0.1.7
+        required: true
+        type: string
 
 # The package is published under two names: the unscoped "create-microservices" and the scoped
 # "@flisk-sh/create-microservices". A package has exactly one name in its package.json, so the
 # scoped publication is the same archive with the name rewritten in the packed manifest. GitHub
 # Packages serves scoped names only, so the unscoped name goes to npmjs.org alone.
 #
-# Owner setup required before the first publish succeeds: npmjs.com -> Packages ->
-# create-microservices -> Settings -> Trusted Publisher -> GitHub Actions -> organization
-# "flisk-sh", repository "create-microservices", workflow filename "publish-package.yml", allowed
-# action "npm publish". The same configuration is needed for "@flisk-sh/create-microservices" once
-# that package exists. A package's first version cannot be published through OIDC, so version 0.1.0
-# (or later) has to be published once with an npm token before the trusted publisher can take over.
+# npm sign-in: the organization's NPM_TOKEN, as flisk-cli does. The secrets repository gives it to a repository whose
+# workflow on main reads it (flisk-sh/secrets ADR-0030), so nobody sets it here by hand. Without it, npm trusted
+# publishing is used, which needs a Trusted Publisher on npmjs.com for both package names.
 permissions:
   contents: read
 
 concurrency:
-  group: package-release-${{ github.event.release.tag_name }}
+  group: package-release-${{ inputs.tag || github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -59,10 +63,12 @@ jobs:
 
       - name: Check release version and package contents
         id: package
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
         shell: bash
         run: |
           set -euo pipefail
-          tag_version="${GITHUB_REF_NAME#v}"
+          tag_version="${TAG#v}"
           package_version="$(node -p "require('./package.json').version")"
           if [[ "$tag_version" != "$package_version" ]]; then
             echo "::error::Release tag version '$tag_version' does not match package version '$package_version'."
@@ -139,8 +145,9 @@ jobs:
           fi
           echo "tarball=$alias_dir/$alias_tarball" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to npm (OIDC trusted publishing)
+      - name: Publish to npm
         env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           PACKAGE_TARBALL: ${{ steps.package.outputs.tarball }}
           PACKAGE_VERSION: ${{ steps.package.outputs.version }}
         shell: bash
@@ -150,13 +157,21 @@ jobs:
             echo "create-microservices@$PACKAGE_VERSION is already published, skipping."
             exit 0
           fi
+          # The same way as flisk-cli: the organization's NPM_TOKEN when this repository can read it, else trusted publishing.
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "Publishing with the NPM_TOKEN secret."
+            export NODE_AUTH_TOKEN="$NPM_TOKEN"
+          else
+            echo "No NPM_TOKEN secret: publishing with npm trusted publishing (OIDC)."
+          fi
           npm publish "$PACKAGE_TARBALL" --access public --provenance || {
             echo "::error::npm publication failed for version $PACKAGE_VERSION. See the retained workflow artifact for recovery."
             exit 1
           }
 
-      - name: Publish the scoped package to npm (OIDC trusted publishing)
+      - name: Publish the scoped package to npm
         env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           PACKAGE_TARBALL: ${{ steps.scoped-package.outputs.tarball }}
           PACKAGE_VERSION: ${{ steps.package.outputs.version }}
         shell: bash
@@ -165,6 +180,13 @@ jobs:
           if npm view "@flisk-sh/create-microservices@$PACKAGE_VERSION" version >/dev/null 2>&1; then
             echo "@flisk-sh/create-microservices@$PACKAGE_VERSION is already published, skipping."
             exit 0
+          fi
+          # The same way as flisk-cli: the organization's NPM_TOKEN when this repository can read it, else trusted publishing.
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "Publishing with the NPM_TOKEN secret."
+            export NODE_AUTH_TOKEN="$NPM_TOKEN"
+          else
+            echo "No NPM_TOKEN secret: publishing with npm trusted publishing (OIDC)."
           fi
           npm publish "$PACKAGE_TARBALL" --access public --provenance || {
             echo "::error::npm publication failed for @flisk-sh/create-microservices version $PACKAGE_VERSION. See the retained workflow artifact for recovery."
